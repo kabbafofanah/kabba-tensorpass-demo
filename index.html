@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kabba × TensorPass — AI Connect Creator Demo</title>
+<meta name="description" content="A shop AI assistant powered by AI Connect: answers run on the visitor's own AI account. Built by Kabba Fofanah.">
+<style>*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial;background:#07111f;color:#eef4ff}.wrap{max-width:1120px;margin:auto;padding:44px 22px}.badge{display:inline-block;background:#12365f;color:#8fd3ff;padding:7px 12px;border-radius:99px;font-size:13px}h1{font-size:clamp(36px,6vw,64px);line-height:1.02;margin:18px 0}h1 span{color:#39d98a}p{color:#b9c8dd;font-size:18px;line-height:1.6}.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;margin-top:32px}@media(max-width:820px){.grid{grid-template-columns:1fr}}.card{background:#0d1d33;border:1px solid #1e3a5f;border-radius:22px;padding:24px}.product{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #1e3a5f}.price{color:#39d98a;font-weight:800}.msg{background:#132b4a;border-radius:16px;padding:14px;margin:12px 0;line-height:1.5}.me{background:#0d5138;margin-left:18%}input{width:100%;padding:14px;border-radius:12px;border:1px solid #31567f;background:#081627;color:#fff}button{margin-top:10px;width:100%;padding:14px;border:0;border-radius:12px;background:#39d98a;font-weight:800;cursor:pointer}.chips button{width:auto;padding:8px 12px;margin:4px;background:#17365e;color:#dbeafe}code{color:#8fd3ff;word-break:break-all}pre{white-space:pre-wrap;background:#081627;padding:16px;border-radius:14px;color:#c7e7ff}.note{color:#ffd479;font-size:15px}footer{margin-top:30px;color:#8298b3}a{color:#8fd3ff}</style></head>
+<body><main class="wrap">
+<span class="badge" id="mode">DEMO MODE • ADD SITE KEY TO GO LIVE</span>
+<h1>Shop AI chat.<br><span>Visitor’s own AI account.</span></h1>
+<p>Built by <b>Kabba Fofanah</b> for the TensorPass Social Media &amp; Creator Manager shortlist. A shop adds AI Connect, the visitor connects ChatGPT, Claude or Gemini in AI Wallet, and answers can use the shop catalogue — the shop pays nothing per answer and holds no provider key.</p>
+<div class="grid">
+<section class="card"><h2>Demo shop — Sleep Store</h2><div id="products"></div>
+<h3>Why creators care</h3><p>One hook explains it in 5 seconds: “Your website AI bill can be $0 — because the answer runs on your visitor’s AI.” That is the content angle in the 7-day plan.</p></section>
+<section class="card"><h2>Ask the shop assistant</h2><div id="log"><div class="msg">👋 Ask about pillows, mattresses, price or delivery.</div></div>
+<div class="chips"><button onclick="preset(this)">Best pillow for neck pain?</button><button onclick="preset(this)">Mattress under AED 2000?</button><button onclick="preset(this)">Delivery to Abu Dhabi?</button></div>
+<input id="q" placeholder="Type your question…" onkeydown="if(event.key==='Enter')ask()"><button onclick="ask()">Ask assistant</button>
+<p class="note">Demo answers use the catalogue below. In live mode, AI Connect replaces this with the visitor’s connected AI.</p></section>
+</div>
+<section class="card" style="margin-top:22px"><h2>Live AI Connect integration (ready)</h2>
+<p>1) Create a free public site key: <code>npx @tensorpass/aiconnect site-key YOUR-DOMAIN</code> or at plan.tensorpass.app/sites<br>
+2) Replace <code>tpk_REPLACE_ME</code> in this page (one place, CONFIG below).<br>
+3) Publish. The official elements script + <code>&lt;aiconnect-chat&gt;</code> load automatically only when a real key is present.</p>
+<pre>&lt;script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
+  data-site-key="tpk_..." defer&gt;&lt;/script&gt;
+&lt;aiconnect-chat variant="popup"
+  instructions="You answer questions about this shop catalogue."&gt;&lt;/aiconnect-chat&gt;</pre>
+</section>
+<footer>Kabba Fofanah • Abu Dhabi • Social Media Manager | AI Agent Builder | Digital Ads Specialist • <a href="https://kabba-fofanah-portfolio.vercel.app">Portfolio</a></footer>
+</main>
+<script>
+// ===== CONFIG: replace with Kabba's free public TensorPass site key to go live =====
+const TENSORPASS_SITE_KEY = "tpk_REPLACE_ME";
+// ==================================================================================
+const catalogue=[
+{name:"Cloud Pillow",price:249,tag:"neck pain side sleeper soft"},
+{name:"Firm Support Pillow",price:299,tag:"neck pain back sleeper firm"},
+{name:"Hybrid Mattress Queen",price:1899,tag:"mattress back pain queen"},
+{name:"Cooling Mattress King",price:2799,tag:"mattress cooling king hot sleeper"},
+{name:"Weighted Blanket",price:349,tag:"blanket anxiety sleep"}];
+document.getElementById('products').innerHTML=catalogue.map(p=>`<div class="product"><span>${p.name}</span><span class="price">AED ${p.price}</span></div>`).join('');
+function preset(b){document.getElementById('q').value=b.textContent;ask()}
+function ask(){const q=document.getElementById('q').value.trim();if(!q)return;const log=document.getElementById('log');const safe=q.replace(/</g,'&lt;');
+let a;const low=q.toLowerCase();
+if(low.includes('deliver'))a="Yes — demo delivery to Abu Dhabi in 2–3 days, free over AED 500.";
+else{const hits=catalogue.filter(p=>p.tag.split(' ').some(w=>low.includes(w))||low.includes(p.name.toLowerCase().split(' ')[1]||'')).filter(p=>!low.includes('2000')||p.price<2000);
+a=hits.length?("Best matches: "+hits.map(p=>`${p.name} — AED ${p.price}`).join('; ')+". In live mode AI Connect answers this on your connected AI account."):"I can help with pillows, mattresses, blankets, price and delivery. Try: “mattress under AED 2000?”";}
+log.innerHTML+=`<div class="msg me">${safe}</div><div class="msg">${a}</div>`;document.getElementById('q').value='';log.lastChild.scrollIntoView({behavior:'smooth'})}
+// Live mode: only load official AI Connect when a real site key is configured.
+if(TENSORPASS_SITE_KEY.startsWith('tpk_')&&TENSORPASS_SITE_KEY!=='tpk_REPLACE_ME'){
+document.getElementById('mode').textContent='LIVE • AI CONNECT ENABLED';
+const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js';s.dataset.siteKey=TENSORPASS_SITE_KEY;s.defer=true;document.head.appendChild(s);
+const chat=document.createElement('aiconnect-chat');chat.setAttribute('variant','popup');chat.setAttribute('instructions','You answer questions about this demo shop catalogue: '+catalogue.map(p=>p.name+' AED '+p.price).join(', '));document.body.appendChild(chat);}
+</script></body></html>
